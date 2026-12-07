@@ -1,4 +1,4 @@
-import { test, equal, sql } from "@elements/app";
+import { test, equal, db } from "@elements/app";
 import { budgets, ledgerViews } from "#app/shared/services/ledger";
 import { addTransaction, makeLedger } from "#app/shared/services/fixtures";
 import { lines, totals } from "./template";
@@ -6,7 +6,7 @@ import { lines, totals } from "./template";
 test("budget page", () => {
   test("shows spent and remaining per category for the month", () => {
     let ledger = makeLedger();
-    sql(`insert into budgets (userId, categoryId, amountCents) values (${ledger.userId}, ${ledger.groceries.id}, 40000)`);
+    db.query`insert into budgets (userId, categoryId, amountCents) values (${ledger.userId}, ${ledger.groceries.id}, 40000)`;
     addTransaction(ledger.userId, ledger.checking.id, "2026-09-03", "GREENCART FOODS", -12500, ledger.groceries.id);
     addTransaction(ledger.userId, ledger.checking.id, "2026-09-09", "GREENCART FOODS", -2500, ledger.groceries.id);
     addTransaction(ledger.userId, ledger.checking.id, "2026-08-30", "GREENCART FOODS", -9999, ledger.groceries.id);

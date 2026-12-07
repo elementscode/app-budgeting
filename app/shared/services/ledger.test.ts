@@ -1,4 +1,4 @@
-import { test, equal, assert, sql, session } from "@elements/app";
+import { test, equal, assert, session, db } from "@elements/app";
 import { applyRules, importCsv, rules, transactions } from "#app/shared/services/ledger";
 import { addTransaction, makeLedger } from "#app/shared/services/fixtures";
 
@@ -13,13 +13,13 @@ const FILE = [
 ].join("\n");
 
 function count(userId: string): number {
-  return sql<{ n: number }>(`select count(*)::int as n from transactions where userId = ${userId}`).firstOrThrow().n;
+  return db.query<{ n: number }>`select count(*)::int as n from transactions where userId = ${userId}`.firstOrThrow().n;
 }
 
 test("ledger services", () => {
   test("an import adds every row, keeps same-day repeats, and applies rules", () => {
     let ledger = makeLedger();
-    sql(`insert into rules (userId, pattern, categoryId) values (${ledger.userId}, 'fernleaf market', ${ledger.groceries.id})`);
+    db.query`insert into rules (userId, pattern, categoryId) values (${ledger.userId}, 'fernleaf market', ${ledger.groceries.id})`;
 
     let result = importCsv({ accountId: ledger.checking.id, fileName: "sept.csv", text: FILE, mapping: MAPPING });
 
@@ -27,7 +27,7 @@ test("ledger services", () => {
     equal(result.skipped, 0);
     equal(result.categorized, 1);
 
-    let fernleaf = sql<{ categoryId: string }>(`select categoryId from transactions where userId = ${ledger.userId} and description like 'FERNLEAF%'`).firstOrThrow();
+    let fernleaf = db.query<{ categoryId: string }>`select categoryId from transactions where userId = ${ledger.userId} and description like 'FERNLEAF%'`.firstOrThrow();
     equal(fernleaf.categoryId, ledger.groceries.id);
   });
 
@@ -53,7 +53,7 @@ test("ledger services", () => {
     let ledger = makeLedger();
     importCsv({ accountId: ledger.checking.id, fileName: "sept.csv", text: FILE, mapping: MAPPING });
 
-    let saved = sql<{ csvMapping: typeof MAPPING }>(`select csvMapping from accounts where id = ${ledger.checking.id}`).firstOrThrow();
+    let saved = db.query<{ csvMapping: typeof MAPPING }>`select csvMapping from accounts where id = ${ledger.checking.id}`.firstOrThrow();
     equal(saved.csvMapping, MAPPING);
   });
 
@@ -91,7 +91,7 @@ test("ledger services", () => {
 
     view.update({ ...row, splits: [{ categoryId: ledger.groceries.id, amountCents: -6000 }, { categoryId: ledger.dining.id, amountCents: -4000 }] });
 
-    let stored = sql<{ categoryId: string | null; splits: unknown[] }>(`select categoryId, splits from transactions where id = ${id}`).firstOrThrow();
+    let stored = db.query<{ categoryId: string | null; splits: unknown[] }>`select categoryId, splits from transactions where id = ${id}`.firstOrThrow();
     equal(stored.categoryId, null);
     equal(stored.splits.length, 2);
   });
@@ -103,7 +103,7 @@ test("ledger services", () => {
 
     rules.view({ userId: ledger.userId }).insert({ pattern: "Hopcar", categoryId: ledger.dining.id });
 
-    let rows = sql<{ categoryId: string }>(`select categoryId from transactions where userId = ${ledger.userId} order by postedOn`).all();
+    let rows = db.query<{ categoryId: string }>`select categoryId from transactions where userId = ${ledger.userId} order by postedOn`.all();
     equal(rows.map((r) => r.categoryId), [ledger.dining.id, ledger.groceries.id], "an already categorized row is left alone");
   });
 
@@ -111,7 +111,7 @@ test("ledger services", () => {
     let ledger = makeLedger();
     addTransaction(ledger.userId, ledger.checking.id, "2026-09-05", "HOLLOW OAK GROCERS", -3000);
     addTransaction(ledger.userId, ledger.checking.id, "2026-09-06", "UNKNOWN MERCHANT", -500);
-    sql(`insert into rules (userId, pattern, categoryId) values (${ledger.userId}, 'hollow oak', ${ledger.groceries.id})`);
+    db.query`insert into rules (userId, pattern, categoryId) values (${ledger.userId}, 'hollow oak', ${ledger.groceries.id})`;
 
     equal(applyRules(), 1);
     equal(applyRules(), 0);
@@ -132,7 +132,7 @@ test("ledger services", () => {
     }
 
     assert(refused);
-    equal(sql<{ categoryId: string | null }>(`select categoryId from transactions where id = ${id}`).firstOrThrow().categoryId, null);
+    equal(db.query<{ categoryId: string | null }>`select categoryId from transactions where id = ${id}`.firstOrThrow().categoryId, null);
     assert(session.get("userId") === other.userId);
   });
 });

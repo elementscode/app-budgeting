@@ -1,4 +1,4 @@
-import { sql, session, redirect, AuthError } from "@elements/app";
+import { session, redirect, AuthError, db } from "@elements/app";
 
 /** The seeded account, shown on the sign-in page. */
 export const DEMO_LOGIN = { email: "maya@thriftledger.dev", password: "budget-2026" };
@@ -16,11 +16,11 @@ export function signin(email: string, password: string) {
     throw new AuthError("enter your email and password");
   }
 
-  let user = sql<User>(`
+  let user = db.query<User>`
     select id, name from users
      where email = ${address}
        and passwordHash = crypt(${password}, passwordHash)
-  `).first();
+  `.first();
 
   if (!user) {
     throw new AuthError("invalid email or password");

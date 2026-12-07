@@ -1,4 +1,4 @@
-import { LiveTable, sql, tx, session, ForbiddenError, ValidationError } from "@elements/app";
+import { LiveTable, sql, session, ForbiddenError, ValidationError, db } from "@elements/app";
 import {
   Account,
   Budget,
@@ -21,19 +21,19 @@ function mustOwn(table: "accounts" | "categories" | "rules" | "budgets", id: str
 
   switch (table) {
     case "accounts":
-      found = !sql(`select 1 from accounts where id = ${id} and userId = ${userId}`).empty();
+      found = !db.query`select 1 from accounts where id = ${id} and userId = ${userId}`.empty();
       break;
 
     case "categories":
-      found = !sql(`select 1 from categories where id = ${id} and userId = ${userId}`).empty();
+      found = !db.query`select 1 from categories where id = ${id} and userId = ${userId}`.empty();
       break;
 
     case "rules":
-      found = !sql(`select 1 from rules where id = ${id} and userId = ${userId}`).empty();
+      found = !db.query`select 1 from rules where id = ${id} and userId = ${userId}`.empty();
       break;
 
     case "budgets":
-      found = !sql(`select 1 from budgets where id = ${id} and userId = ${userId}`).empty();
+      found = !db.query`select 1 from budgets where id = ${id} and userId = ${userId}`.empty();
       break;
   }
 
@@ -88,14 +88,14 @@ export let categories: LiveTable<Category> = new LiveTable<Category>({
     // A new expense category takes the first chart color no other holds;
     // past eight it shares "Other".
     if (kind === "expense") {
-      let taken = sql<{ colorSlot: number }>(`
+      let taken = db.query<{ colorSlot: number }>`
         select colorSlot from categories where userId = ${ownerId()} and colorSlot is not null
-      `).all().map((r) => r.colorSlot);
+      `.all().map((r) => r.colorSlot);
 
       colorSlot = [1, 2, 3, 4, 5, 6, 7, 8].find((slot) => !taken.includes(slot)) ?? null;
     }
 
-    if (!sql(`select 1 from categories where userId = ${ownerId()} and lower(name) = lower(${name})`).empty()) {
+    if (!db.query`select 1 from categories where userId = ${ownerId()} and lower(name) = lower(${name})`.empty()) {
       throw new ValidationError(`there is already a category named ${name}`);
     }
 
@@ -123,19 +123,19 @@ export let rules: LiveTable<Rule> = new LiveTable<Rule>({
 
     mustOwn("categories", item.categoryId ?? "");
 
-    return tx(() => {
+    return db.tx(() => {
       let rule = rules.insert({ ...item, pattern });
 
       // A new rule categorizes what is waiting for it. The transactions
       // trigger carries each change to every open page.
-      sql(`
+      db.query`
         update transactions
            set categoryId = ${rule.categoryId}
          where userId = ${ownerId()}
            and categoryId is null
            and splits is null
            and description ilike ${"%" + escapeLike(pattern) + "%"}
-      `);
+      `;
 
       return rule;
     });
@@ -204,12 +204,12 @@ export let imports: LiveTable<ImportRecord> = new LiveTable<ImportRecord>({
  * transactionsNotify migration). postedOn crosses as YYYY-MM-DD text.
  */
 export let transactions: LiveTable<Transaction> = new LiveTable<Transaction>({
-  select: ({ userId }) => sql<Transaction>(`
+  select: ({ userId }) => sql`
     select id, userId, accountId, to_char(postedOn, 'YYYY-MM-DD') as postedOn,
            description, amountCents, categoryId, splits
       from transactions
      where userId = ${userId}
-  `),
+  `,
 
   insert: () => {
     throw new ForbiddenError();
@@ -217,9 +217,9 @@ export let transactions: LiveTable<Transaction> = new LiveTable<Transaction>({
 
   update: (item) => {
     let userId = ownerId();
-    let current = sql<{ amountCents: number }>(`
+    let current = db.query<{ amountCents: number }>`
       select amountCents from transactions where id = ${item.id} and userId = ${userId}
-    `).first();
+    `.first();
 
     if (!current) {
       throw new ForbiddenError();
@@ -232,7 +232,7 @@ export let transactions: LiveTable<Transaction> = new LiveTable<Transaction>({
       mustOwn("categories", categoryId);
     }
 
-    return sql<Transaction>(`
+    return db.query<Transaction>`
       update transactions
          set categoryId = ${categoryId},
              splits = ${splits ? JSON.stringify(splits) : null}::jsonb
@@ -240,11 +240,11 @@ export let transactions: LiveTable<Transaction> = new LiveTable<Transaction>({
          and userId = ${userId}
    returning id, userId, accountId, to_char(postedOn, 'YYYY-MM-DD') as postedOn,
              description, amountCents, categoryId, splits
-    `).firstOrThrow();
+    `.firstOrThrow();
   },
 
   delete: (item) => {
-    sql(`delete from transactions where id = ${item.id} and userId = ${ownerId()}`);
+    db.query`delete from transactions where id = ${item.id} and userId = ${ownerId()}`;
   },
 });
 
@@ -310,21 +310,21 @@ export function importCsv(form: ImportForm): ImportResult {
     throw new ValidationError(errors[0] ?? "the file has no transactions in it");
   }
 
-  let ruleList = sql<Rule>(`select * from rules where userId = ${userId}`).all();
+  let ruleList = db.query<Rule>`select * from rules where userId = ${userId}`.all();
   let prints = fingerprints(rows);
   let added = 0;
   let categorized = 0;
 
-  tx(() => {
+  db.tx(() => {
     rows.forEach((row, i) => {
       let rule = matchLongest(ruleList, row.description);
-      let inserted = !sql(`
+      let inserted = !db.query`
         insert into transactions (userId, accountId, postedOn, description, amountCents, categoryId, fingerprint)
              values (${userId}, ${form.accountId}, ${row.postedOn}::date, ${row.description},
                      ${row.amountCents}, ${rule?.categoryId ?? null}, ${prints[i]})
         on conflict (accountId, fingerprint) do nothing
           returning id
-      `).empty();
+      `.empty();
 
       if (inserted) {
         added++;
@@ -335,7 +335,7 @@ export function importCsv(form: ImportForm): ImportResult {
       }
     });
 
-    let account = sql<Account>(`select * from accounts where id = ${form.accountId}`).firstOrThrow();
+    let account = db.query<Account>`select * from accounts where id = ${form.accountId}`.firstOrThrow();
     accounts.view({ userId }).update({ ...account, csvMapping: form.mapping });
 
     imports.view({ userId }).insert({
@@ -370,7 +370,7 @@ function matchLongest(ruleList: Rule[], description: string): Rule | undefined {
 export function applyRules(): number {
   let userId = ownerId();
 
-  return sql<{ id: string }>(`
+  return db.query<{ id: string }>`
     update transactions t
        set categoryId = (
              select r.categoryId
@@ -389,7 +389,7 @@ export function applyRules(): number {
                 and t.description ilike '%' || replace(replace(replace(r.pattern, '\\', '\\\\'), '%', '\\%'), '_', '\\_') || '%'
            )
  returning t.id
-  `).all().length;
+  `.all().length;
 }
 
 /** The views every signed-in page reads, for this user. */

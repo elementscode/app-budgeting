@@ -1,4 +1,4 @@
-import { Request, Response, sql } from "@elements/app";
+import { Request, Response, db } from "@elements/app";
 import { requireUser } from "#app/shared/services/auth";
 
 interface Row {
@@ -18,17 +18,17 @@ export default function sampleCsv(req: Request, res: Response) {
     return;
   }
 
-  let card = sql<{ id: string }>(`
+  let card = db.query<{ id: string }>`
     select id from accounts where userId = ${userId} and kind = 'credit' order by createdAt limit 1
-  `).first();
+  `.first();
 
   let known = card
-    ? sql<Row>(`
+    ? db.query<Row>`
         select to_char(postedOn, 'YYYY-MM-DD') as postedOn, description, amountCents
           from transactions
          where accountId = ${card.id}
            and postedOn > current_date - 14
-      `).all()
+      `.all()
     : [];
 
   let fresh: [number, string, number][] = [

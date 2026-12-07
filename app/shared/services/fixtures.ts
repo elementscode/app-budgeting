@@ -1,4 +1,4 @@
-import { sql, session } from "@elements/app";
+import { session, db } from "@elements/app";
 import { Account, Category } from "#app/shared/lib/ledger";
 
 /**
@@ -9,26 +9,26 @@ import { Account, Category } from "#app/shared/lib/ledger";
  */
 export function makeLedger(name = "tess") {
   let email = `${name}-${crypto.randomUUID().slice(0, 8)}@example.com`;
-  let user = sql<{ id: string }>(`
+  let user = db.query<{ id: string }>`
     insert into users (email, name, passwordHash)
          values (${email}, 'Tess', crypt('secret-pass', genSalt('bf', 4)))
       returning id
-  `).firstOrThrow();
+  `.firstOrThrow();
 
   session.login({ userId: user.id, userName: "Tess" });
 
-  let checking = sql<Account>(`
+  let checking = db.query<Account>`
     insert into accounts (userId, name, kind, openingBalanceCents)
          values (${user.id}, 'Checking', 'checking', 100000)
       returning *
-  `).firstOrThrow();
+  `.firstOrThrow();
 
   let category = (name: string, kind: string, colorSlot: number | null) =>
-    sql<Category>(`
+    db.query<Category>`
       insert into categories (userId, name, kind, colorSlot)
            values (${user.id}, ${name}, ${kind}, ${colorSlot})
         returning *
-    `).firstOrThrow();
+    `.firstOrThrow();
 
   return {
     userId: user.id,
@@ -49,9 +49,9 @@ export function addTransaction(
   amountCents: number,
   categoryId: string | null = null,
 ): string {
-  return sql<{ id: string }>(`
+  return db.query<{ id: string }>`
     insert into transactions (userId, accountId, postedOn, description, amountCents, categoryId)
          values (${userId}, ${accountId}, ${postedOn}::date, ${description}, ${amountCents}, ${categoryId})
       returning id
-  `).firstOrThrow().id;
+  `.firstOrThrow().id;
 }
