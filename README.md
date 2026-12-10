@@ -1,12 +1,10 @@
 ![Budgets and spending reports, built by Claude Code on Elements: the September budget with spent and remaining bars for each category, two categories over budget, and six transactions waiting for a category.](https://elements.dev/demos/01a0f44b-9270-7c8f-81dc-920795810634/poster?v=ecad76d61285)
 
-# Budgets and spending reports, built by Claude Code on Elements
+# Build your own budgeting app
 
-> Thriftledger is a full-stack app built with Claude Code on Elements.
+This repo is a finished budgeting app, built by Claude Code on Elements. One command runs your own copy. Use the app as it is, or ask Claude Code for the changes you want.
 
-Bank accounts, CSV import that skips duplicates, rules that categorize, monthly budgets and spending reports.
-
-Use this demo as inspiration, or as the starting point for your own app. Your agent creates a new app with this one as the scaffold, and you prompt it to add whatever features you want. The [demo page](https://elements.dev/demos/01a0f44b-9270-7c8f-81dc-920795810634) has the prompt that built this app.
+Bank accounts, CSV import that skips duplicates, rules that categorize, monthly budgets and spending reports. The [demo page](https://elements.dev/demos/01a0f44b-9270-7c8f-81dc-920795810634) has the prompt that built this app. The source is MIT licensed.
 
 ## Run it on your machine
 
