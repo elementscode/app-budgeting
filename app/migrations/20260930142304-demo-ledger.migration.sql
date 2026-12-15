@@ -44,7 +44,7 @@ begin
   perform setseed(0.2026);
 
   insert into users (email, name, passwordHash)
-       values ('maya@thriftledger.dev', 'Maya Okafor', crypt('budget-2026', genSalt('bf', 12)))
+       values ('maya@example.com', 'Maya Okafor', crypt('budget-2026', genSalt('bf', 12)))
     returning id into owner;
 
   insert into accounts (userId, name, kind, institution, openingBalanceCents, csvMapping)

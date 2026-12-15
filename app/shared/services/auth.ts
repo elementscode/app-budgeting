@@ -1,7 +1,7 @@
 import { session, redirect, AuthError, db } from "@elements/app";
 
 /** The seeded account, shown on the sign-in page. */
-export const DEMO_LOGIN = { email: "maya@thriftledger.dev", password: "budget-2026" };
+export const DEMO_LOGIN = { email: "maya@example.com", password: "budget-2026" };
 
 interface User {
   id: string;
