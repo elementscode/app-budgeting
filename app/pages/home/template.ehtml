@@ -192,7 +192,7 @@ function onKey(e: KeyboardEvent, edit: Edit) {
   private edit: Edit = { categoryId: "", text: "" },
 )>
   <head>
-    <title>Budget · thriftledger</title>
+    <title>Budget · Budgeting</title>
     <meta name="description" content="Your monthly budget, by category.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

@@ -257,7 +257,7 @@ function splitSummary(t: Transaction, byId: Map<string, Category>): string {
   private suggestion: Suggestion = { transactionId: "", pattern: "", categoryId: "", error: "" },
 )>
   <head>
-    <title>Transactions · thriftledger</title>
+    <title>Transactions · Budgeting</title>
     <meta name="description" content="Every transaction across your accounts.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

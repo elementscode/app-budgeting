@@ -129,7 +129,7 @@ function deleteMessage(count: number): string {
   private categoryDraft: CategoryDraft = { name: "", kind: "expense" as CategoryKind, error: "" },
 )>
   <head>
-    <title>Rules · thriftledger</title>
+    <title>Rules · Budgeting</title>
     <meta name="description" content="Rules that categorize transactions by description, and your categories.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

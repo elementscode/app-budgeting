@@ -160,7 +160,7 @@ function netWorth(accounts: LiveView<Account>, transactions: LiveView<Transactio
   view: View,
 )>
   <head>
-    <title>Reports · thriftledger</title>
+    <title>Reports · Budgeting</title>
     <meta name="description" content="Spending by category, income against spending, and net worth.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

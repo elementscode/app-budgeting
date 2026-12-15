@@ -123,7 +123,7 @@ function deleteMessage(account: Account, count: number): string {
   private draft: Draft = blankDraft(),
 )>
   <head>
-    <title>Accounts · thriftledger</title>
+    <title>Accounts · Budgeting</title>
     <meta name="description" content="Your bank accounts and cards.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

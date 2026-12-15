@@ -186,7 +186,7 @@ function newestImports(imports: LiveView<ImportRecord>): ImportRecord[] {
   },
 )>
   <head>
-    <title>Import · thriftledger</title>
+    <title>Import · Budgeting</title>
     <meta name="description" content="Import transactions from a bank CSV export.">
     <link rel="icon" type="image/svg+xml" href={favicon} />
   </head>

@@ -1,0 +1,78 @@
+{
+  "app": "thriftledger",
+  "slug": "budgeting",
+  "name": "Budgeting",
+  "kind": "personal budget",
+  "lede": "An open source personal budget for one person or household, with monthly category budgets, a transaction ledger, CSV import from the bank and rules that categorize spending. You customize the personal budget with your AI agent as your money habits change.",
+  "features": [
+    {
+      "title": "Monthly budget",
+      "text": "Each category shows what you spent this month against what you budgeted, and what is left. Click an amount to change the budget."
+    },
+    {
+      "title": "Transactions",
+      "text": "Search descriptions, filter by account or month, and show only the uncategorized transactions. Choose a category for a transaction from its row."
+    },
+    {
+      "title": "Split a transaction",
+      "text": "Divide one transaction across several categories, such as a store trip that is part groceries and part shopping."
+    },
+    {
+      "title": "CSV import",
+      "text": "Upload a CSV export from your bank and map its columns once for each account. Rows already in the ledger are skipped."
+    },
+    {
+      "title": "Rules",
+      "text": "A rule files every transaction whose description contains its text under a category. The longest matching rule wins."
+    },
+    {
+      "title": "Reports and accounts",
+      "text": "See spending by category, income against spending for each month and net worth over time. Credit card balances count as money owed."
+    }
+  ],
+  "shots": [
+    {
+      "key": "budget",
+      "label": "Budget",
+      "text": "The month's spending against each category's budget, with the amount left to spend."
+    },
+    {
+      "key": "transactions",
+      "label": "Transactions",
+      "text": "The ledger with a category menu on each row. Uncategorized transactions are marked in orange."
+    },
+    {
+      "key": "reports",
+      "label": "Reports",
+      "text": "Spending by category, income against spending for six months and net worth over time."
+    },
+    {
+      "key": "accounts",
+      "label": "Accounts",
+      "text": "Checking, savings and a credit card with their balances, and net worth, cash and money owed above them."
+    }
+  ],
+  "requests": [
+    "Add a savings goal with a target amount and a date, and show my progress on the budget page.",
+    "Let a transaction be marked as recurring, and list the recurring charges that are due in the next 30 days.",
+    "Email me every Monday with what I spent last week and which categories are over budget."
+  ],
+  "parts": [
+    {
+      "title": "Live tables",
+      "text": "Accounts, categories, rules, budgets and transactions change on every open page when one of them is edited."
+    },
+    {
+      "title": "Sign-in and sessions",
+      "text": "The sign-in page starts a session, and every page and server function reads the signed-in user's own data."
+    },
+    {
+      "title": "RPC functions",
+      "text": "The browser calls server functions directly, such as the function that imports a CSV file and the function that applies rules."
+    },
+    {
+      "title": "Migrations",
+      "text": "SQL files define the tables and the sample ledger, and the build applies each file."
+    }
+  ]
+}
