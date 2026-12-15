@@ -236,7 +236,7 @@ function onKey(e: KeyboardEvent, edit: Edit) {
               <Progress size="lg"
                         class={["bar", level(line)].join(" ")}
                         value={line.budget ? share(line) : 0}
-                        attrs={{ "aria-label": line.budget ? `${line.name} budget spent` : `${line.name}: no budget` }} />
+                        aria-label={line.budget ? `${line.name} budget spent` : `${line.name}: no budget`} />
 
               <div class="budget-spent">
                 <strong>{formatMoney(line.spentCents)}</strong>
@@ -247,7 +247,7 @@ function onKey(e: KeyboardEvent, edit: Edit) {
                          autoFocus
                          value={edit.text}
                          placeholder="0.00"
-                         attrs={{ inputmode: "decimal", "aria-label": `Monthly budget for ${line.name}` }}
+                         inputmode="decimal" aria-label={`Monthly budget for ${line.name}`}
                          onfocus={(e) => (e.target as HTMLInputElement).select()}
                          onblur={() => onCommit(budgets, edit, line)}
                          onkeydown={(e) => onKey(e, edit)} />

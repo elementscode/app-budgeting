@@ -18,7 +18,7 @@ import {
   parseMoneyInput,
   suggestPattern,
 } from "#app/shared/lib/ledger";
-import { Button } from "@elements/ui/button";
+import { Button, ButtonLink } from "@elements/ui/button";
 import { Input } from "@elements/ui/input";
 import { NativeSelect, NativeSelectOptGroup } from "@elements/ui/native-select";
 import { Checkbox } from "@elements/ui/checkbox";
@@ -266,23 +266,23 @@ function splitSummary(t: Transaction, byId: Map<string, Category>): string {
       <div class="stack is-lg">
         <div class="txn-head row">
           <h1>Transactions</h1>
-          <Button href="/import">Import CSV</Button>
+          <ButtonLink href="/import">Import CSV</ButtonLink>
         </div>
 
         <div class="txn-filters">
           <Input class="txn-search"
                  type="search"
                  placeholder="Search descriptions"
-                 attrs={{ "aria-label": "Search descriptions" }}
+                 aria-label="Search descriptions"
                  value={filters.search}
                  oninput={() => onFilter(filters)} />
 
-          <NativeSelect block attrs={{ "aria-label": "Account" }} value={filters.accountId} onchange={() => onFilter(filters)}>
+          <NativeSelect block aria-label="Account" value={filters.accountId} onchange={() => onFilter(filters)}>
             <option value="">All accounts</option>
             <option e:for={a of accounts} value={a.id}>{a.name}</option>
           </NativeSelect>
 
-          <NativeSelect block attrs={{ "aria-label": "Month" }} value={filters.month} onchange={() => onFilter(filters)}>
+          <NativeSelect block aria-label="Month" value={filters.month} onchange={() => onFilter(filters)}>
             <option value="">All months</option>
             <option e:for={m of months(transactions)} value={m.id}>{m.label}</option>
           </NativeSelect>
@@ -297,7 +297,7 @@ function splitSummary(t: Transaction, byId: Map<string, Category>): string {
           <div class="suggest-body">
             <span>
               File everything matching
-              <Input size="sm" value={suggestion.pattern} attrs={{ "aria-label": "Rule pattern" }} />
+              <Input size="sm" value={suggestion.pattern} aria-label="Rule pattern" />
               under <strong>{categories.get(suggestion.categoryId)?.name}</strong>?
             </span>
             <span class="row is-sm">
@@ -325,7 +325,7 @@ function splitSummary(t: Transaction, byId: Map<string, Category>): string {
                           size="sm"
                           block
                           class="txn-split-label"
-                          attrs={{ title: splitSummary(t, byCategoryId(categories)) }}
+                          title={splitSummary(t, byCategoryId(categories))}
                           onclick={() => onOpenSplit(edit, t, categories)}>
                     <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2 V7 M8 7 L3 13 M8 7 L13 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
                     Split · {t.splits!.length} categories
@@ -336,7 +336,7 @@ function splitSummary(t: Transaction, byId: Map<string, Category>): string {
                                 block
                                 class={!t.categoryId ? "is-empty" : ""}
                                 value={t.categoryId ?? ""}
-                                attrs={{ "aria-label": `Category for ${t.description}` }}
+                                aria-label={`Category for ${t.description}`}
                                 onchange={(e) => onCategory(transactions, rules, suggestion, t, (e.target as HTMLSelectElement).value)}>
                     <option value="">Uncategorized</option>
                     <NativeSelectOptGroup e:for={group of GROUPS} label={group.label}>
@@ -352,7 +352,7 @@ function splitSummary(t: Transaction, byId: Map<string, Category>): string {
                         icon
                         class="txn-menu"
                         label={`Split or delete ${t.description}`}
-                        attrs={{ "aria-expanded": edit.transactionId === t.id }}
+                        aria-expanded={edit.transactionId === t.id}
                         onclick={() => onOpenSplit(edit, t, categories)}>
                   <Icon name="more-horizontal" />
                 </Button>
@@ -389,12 +389,12 @@ function splitSummary(t: Transaction, byId: Map<string, Category>): string {
 
     <div class="stack is-sm">
       <div e:for={part of edit.parts} class="split-part">
-        <NativeSelect size="sm" block value={part.categoryId} placeholder="Choose a category" attrs={{ "aria-label": "Category" }}>
+        <NativeSelect size="sm" block value={part.categoryId} placeholder="Choose a category" aria-label="Category">
           <NativeSelectOptGroup e:for={group of GROUPS} label={group.label}>
             <option e:for={c of sorted(categories, group.kind)} value={c.id}>{c.name}</option>
           </NativeSelectOptGroup>
         </NativeSelect>
-        <Input size="sm" placeholder="0.00" value={part.amount} attrs={{ inputmode: "decimal", "aria-label": "Amount" }} />
+        <Input size="sm" placeholder="0.00" value={part.amount} inputmode="decimal" aria-label="Amount" />
         <Button variant="ghost" size="sm" icon label="Remove part" disabled={edit.parts.length <= 1} onclick={() => onRemovePart(edit, part)}>
           <Icon name="x" />
         </Button>
