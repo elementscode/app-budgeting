@@ -102,7 +102,7 @@ function onUseDemo(form: SigninForm) {
                    value={form.email}
                    placeholder="you@example.com"
                    required
-                   attrs={{ id: "email", autocomplete: "email", autocapitalize: "none", spellcheck: "false" }} />
+                   id="email" autocomplete="email" autocapitalize="none" spellcheck="false" />
           </Field>
 
           <Field label="Password" reserveError={false}>
@@ -110,7 +110,7 @@ function onUseDemo(form: SigninForm) {
                    type="password"
                    value={form.password}
                    required
-                   attrs={{ id: "password", autocomplete: "current-password" }} />
+                   id="password" autocomplete="current-password" />
           </Field>
 
           <Button type="submit" variant="primary" block loading={form.busy}>Sign in</Button>

@@ -148,7 +148,7 @@ function deleteMessage(count: number): string {
                 <form class="stack is-sm" onsubmit={() => onAddRule(rules, draft)}>
                   <div class="rule-add">
                     <Field label="Description contains" reserveError={false}>
-                      <Input value={draft.pattern} placeholder="fernleaf market" attrs={{ autocapitalize: "none", spellcheck: "false" }} />
+                      <Input value={draft.pattern} placeholder="fernleaf market" autocapitalize="none" spellcheck="false" />
                     </Field>
                     <Field label="File it under" reserveError={false}>
                       <NativeSelect block value={draft.categoryId} placeholder="Choose…">
@@ -174,7 +174,7 @@ function deleteMessage(count: number): string {
               </div>
 
               <div class="rule-search">
-                <Input type="search" size="sm" value={draft.search} placeholder="Filter rules" attrs={{ "aria-label": "Filter rules" }} />
+                <Input type="search" size="sm" value={draft.search} placeholder="Filter rules" aria-label="Filter rules" />
               </div>
 
               <ul class="rule-list">
@@ -184,7 +184,7 @@ function deleteMessage(count: number): string {
                   <NativeSelect size="sm"
                                 block
                                 value={rule.categoryId}
-                                attrs={{ "aria-label": `Category for ${rule.pattern}` }}
+                                aria-label={`Category for ${rule.pattern}`}
                                 onchange={(e) => onRuleCategory(rules, rule, (e.target as HTMLSelectElement).value)}>
                     <NativeSelectOptGroup e:for={group of GROUPS} label={group.label}>
                       <option e:for={c of sorted(categories, group.id)} value={c.id}>{c.name}</option>
@@ -224,8 +224,8 @@ function deleteMessage(count: number): string {
 
             <CardFooter>
               <form class="cat-add" onsubmit={() => onAddCategory(categories, categoryDraft)}>
-                <Input size="sm" value={categoryDraft.name} placeholder="New category" attrs={{ "aria-label": "New category name" }} />
-                <NativeSelect size="sm" block value={categoryDraft.kind} attrs={{ "aria-label": "Kind" }} options={GROUPS.map((g) => ({ value: g.id, label: g.label }))} />
+                <Input size="sm" value={categoryDraft.name} placeholder="New category" aria-label="New category name" />
+                <NativeSelect size="sm" block value={categoryDraft.kind} aria-label="Kind" options={GROUPS.map((g) => ({ value: g.id, label: g.label }))} />
                 <Button type="submit" size="sm">Add</Button>
               </form>
             </CardFooter>
